@@ -9,8 +9,8 @@ from app.agent.prompts import CTO_INTERVIEWER_PROMPT, EVALUATOR_PROMPT
 from app.config import settings
 
 # 1. Initialize the Updated Production LLMs
-chat_llm = ChatGroq(api_key=settings.GROQ_API_KEY, model="llama-3.3-70b-versatile", temperature=0.7)
-eval_llm = ChatGroq(api_key=settings.GROQ_API_KEY, model="llama-3.1-8b-instant", temperature=0).bind(response_format={"type": "json_object"})
+chat_llm = ChatGroq(api_key=settings.GROQ_API_KEY, model=settings.GROQ_CHAT_MODEL, temperature=0.7)
+eval_llm = ChatGroq(api_key=settings.GROQ_API_KEY, model=settings.GROQ_EVAL_MODEL, temperature=0).bind(response_format={"type": "json_object"})
 
 def evaluator_node(state: InterviewState):
     """Silently grades the candidate's last answer and captures a detailed critique."""
