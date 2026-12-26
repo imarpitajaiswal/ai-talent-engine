@@ -1,4 +1,4 @@
-import json
+from starlette.concurrency import run_in_threadpool
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,8 +9,8 @@ app = FastAPI(title="AI Talent Engine")
 # Explicitly add CORS and Allow Origins for cloud load balancers
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -39,7 +39,7 @@ async def websocket_endpoint(websocket: WebSocket):
     
     try:
         # Trigger the graph to generate the very first question
-        state = agent_executor.invoke(state)
+        state = await run_in_threadpool(agent_executor.invoke, state)
         first_question = state["chat_history"][-1]["content"]
         await websocket.send_json({"role": "Alex (CTO)", "content": first_question})
         
@@ -48,9 +48,9 @@ async def websocket_endpoint(websocket: WebSocket):
             state["chat_history"].append({"role": "candidate", "content": candidate_answer})
             
             if state["current_question_index"] > state["total_questions"]:
-                state = agent_executor.invoke(state)
-                metrics_data = state.get("metrics", {"technical_depth": 8.5, "communication": 9.0, "problem_solving": 8.8})
-                feedback_text = state.get("feedback_summary", "Strong execution across distributed resilience, sharding protocols, and fault-tolerant worker mechanics.")
+                state = await run_in_threadpool(agent_executor.invoke, state)
+                metrics_data = state["metrics"]
+                feedback_text = state["feedback_summary"]
                 
                 await websocket.send_json({
                     "role": "Alex (CTO)",
@@ -61,15 +61,15 @@ async def websocket_endpoint(websocket: WebSocket):
                 })
                 break
             
-            state = agent_executor.invoke(state)
+            state = await run_in_threadpool(agent_executor.invoke, state)
             next_question = state["chat_history"][-1]["content"]
             await websocket.send_json({"role": "Alex (CTO)", "content": next_question})
             
     except WebSocketDisconnect:
         print("Candidate disconnected.")
     except Exception as e:
-        print(f"Server Error: {str(e)}")
+        print("Interview session failed.")
         try:
-            await websocket.send_json({"role": "System", "content": f"Session error: {str(e)}"})
+            await websocket.send_json({"role": "System", "content": "Session error: interview or evaluation unavailable. Please retry."})
         except:
             pass
