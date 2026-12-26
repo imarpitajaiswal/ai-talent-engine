@@ -1,4 +1,5 @@
 import json
+import math
 from langgraph.graph import StateGraph, START, END
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
@@ -24,26 +25,22 @@ def evaluator_node(state: InterviewState):
     try:
         response = eval_llm.invoke([
             SystemMessage(content=prompt),
-            HumanMessage(content=candidate_answer)
+            HumanMessage(content=json.dumps({"question": chat_history[-2]["content"] if len(chat_history) >= 2 else "", "answer": candidate_answer}))
         ])
         
         score_data = json.loads(response.content)
-        
-        # Capture the text critique alongside the raw metrics
-        updated_metrics = {
-            "technical_depth": score_data.get("technical_depth", 0.0),
-            "communication": score_data.get("communication", 0.0),
-            "problem_solving": score_data.get("problem_solving", 0.0)
-        }
-        
-        # Store the critique into the state
-        return {
-            "metrics": updated_metrics,
-            "feedback_summary": score_data.get("critique", "Solid response matching core criteria.")
-        }
-    except Exception as e:
-        print(f"❌ Evaluator Error: {e}")
-        return {}
+        updated_metrics = {}
+        for key in ("technical_depth", "communication", "problem_solving"):
+            value = score_data[key]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 10:
+                raise ValueError("Invalid evaluation score")
+            updated_metrics[key] = float(value)
+        critique = score_data["critique"]
+        if not isinstance(critique, str) or not critique.strip():
+            raise ValueError("Invalid evaluation critique")
+        return {"metrics": updated_metrics, "feedback_summary": critique}
+    except Exception:
+        raise RuntimeError("Candidate evaluation unavailable") from None
 
 def interviewer_node(state: InterviewState):
     """Acts as the CTO and generates the next interview question."""
@@ -52,7 +49,7 @@ def interviewer_node(state: InterviewState):
     
     # Check if the interview limit has been reached before generating a question
     if current_idx > total_q:
-        return {"interview_complete": True, "feedback_summary": "Interview concluded."}
+        return {"interview_complete": True}
 
     # Prepare the prompt with the current state context
     prompt = CTO_INTERVIEWER_PROMPT.format(
@@ -99,15 +96,8 @@ workflow.add_edge(START, "evaluator")
 # Evaluator always passes logical control sequentially to interviewer
 workflow.add_edge("evaluator", "interviewer")
 
-# Interrogate the routing edge logic to handle dynamic loop breaking
-workflow.add_conditional_edges(
-    "interviewer",
-    route_interview_flow,
-    {
-        "end_session": END,
-        "continue_session": "evaluator"
-    }
-)
+# One graph invocation per candidate turn; do not generate the entire interview at once.
+workflow.add_edge("interviewer", END)
 
 # Compile the graph into an executable agent
 agent_executor = workflow.compile()
