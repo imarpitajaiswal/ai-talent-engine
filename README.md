@@ -1,231 +1,34 @@
-# 🤖 AI Talent Engine
+# AI Talent Engine
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white"/>
-  <img src="https://img.shields.io/badge/LangGraph-Agentic_AI-blueviolet?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/LangChain-121D33?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Groq-LLM-orange?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/WebSockets-Real--Time-success?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white"/>
-</p>
+A real-time **technical interview practice prototype** using FastAPI, WebSockets, LangGraph and Groq-hosted Llama models.
 
-> **Autonomous Multi-Agent Interview Intelligence Platform for Technical Candidate Assessment**
+## Implemented workflow
 
-An enterprise-ready Agentic AI platform that conducts adaptive technical interviews, evaluates candidate performance in real time, and generates structured hiring intelligence through coordinated AI agents.
+- [Interviewer and evaluator nodes](app/agent/graph.py): generate contextual questions and request structured feedback for candidate answers.
+- [Interview state](app/agent/state.py): tracks chat history, question progress, metrics and feedback.
+- [WebSocket API](app/main.py): maintains a three-question practice session per connection.
+- [Browser interface](index.html): exchanges interview messages with the API.
+- [Demo media](screenshots/): recorded examples of the interface.
 
-Designed using **FastAPI**, **LangGraph**, **Groq LLMs**, **WebSockets**, and **Docker**, the platform demonstrates modern AI engineering principles including stateful orchestration, low-latency inference, and modular multi-agent workflows.
+## Local setup
 
----
+Create and activate a Python virtual environment, then install dependencies.
 
-# 📖 Overview
-
-Technical hiring remains one of the most resource-intensive processes within engineering organizations. Human interviews often suffer from inconsistent evaluation criteria, interviewer bias, scheduling overhead, and limited scalability.
-
-AI Talent Engine addresses these challenges by orchestrating specialized AI agents that collaboratively conduct interviews, assess candidate responses, adapt questioning strategies, and produce standardized evaluation reports.
-
-Instead of replacing recruiters, the platform augments hiring workflows with intelligent automation while maintaining explainable and structured assessments.
-
----
-
-# 🎯 Business Objectives
-
-The platform is designed to:
-
-* Scale technical interview capacity
-* Standardize candidate evaluation
-* Reduce interviewer workload
-* Deliver instant assessment reports
-* Improve hiring consistency
-* Support enterprise recruitment workflows
-
----
-
-# 🏗 System Architecture
-
-```text
-Candidate
-      │
-      ▼
-FastAPI WebSocket Gateway
-      │
-      ▼
-LangGraph State Machine
-      │
- ┌────┴─────────────┐
- ▼                  ▼
-Interviewer Agent   Evaluator Agent
- │                  │
- └──────┬───────────┘
-        ▼
-Performance Analytics
-        │
-        ▼
-Structured Hiring Report
+```bash
+pip install -r requirements.txt
+cp .env.example .env
 ```
 
----
+Set your own GROQ_API_KEY in .env (never commit it). Run:
 
-# 🤖 Multi-Agent Architecture
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-## Interviewer Agent
+Open http://127.0.0.1:8000/ in a browser. A Dockerfile is available for local packaging.
 
-Responsible for managing the interview experience.
+## Limitations
 
-### Responsibilities
+This is a practice tool, not a validated hiring assessment. Evaluator scores are model-generated, not calibrated or tested for fairness. Session state is in memory; there is no authentication, durable session storage or rate limiting. The current implementation needs robust scoring/error handling and nonblocking inference before deployment. Use synthetic answers and do not submit confidential candidate information. End-to-end runtime behavior has not been independently verified in this review.
 
-* Conduct technical interviews
-* Generate contextual follow-up questions
-* Maintain conversational context
-* Adapt interview difficulty
-* Simulate interviewer behavior
-
----
-
-## Evaluator Agent
-
-Continuously analyzes candidate performance throughout the interview.
-
-### Responsibilities
-
-* Evaluate technical responses
-* Measure communication quality
-* Score competencies
-* Detect strengths and weaknesses
-* Generate structured feedback
-
----
-
-# ⚙️ Technical Stack
-
-| Layer               | Technology                  |
-| ------------------- | --------------------------- |
-| Language            | Python                      |
-| API Framework       | FastAPI                     |
-| Agent Orchestration | LangGraph                   |
-| LLM Framework       | LangChain                   |
-| AI Models           | Llama 3.3 70B, Llama 3.1 8B |
-| Inference Provider  | Groq                        |
-| Communication       | WebSockets                  |
-| Validation          | Pydantic v2                 |
-| Deployment          | Docker                      |
-| Configuration       | Environment Variables       |
-
----
-
-# ✨ Key Features
-
-### Adaptive Interview Generation
-
-* Dynamic follow-up questioning
-* Context-aware conversations
-* Difficulty adaptation
-* Stateful interview sessions
-
-### Real-Time Candidate Evaluation
-
-Assessment dimensions include:
-
-* Technical Knowledge
-* Problem Solving
-* Communication
-* System Design Thinking
-* Confidence
-* Response Quality
-
-### Structured Hiring Intelligence
-
-Automatically generates:
-
-* Competency scores
-* Skill summaries
-* Candidate strengths
-* Areas for improvement
-* Interview transcript summary
-
-### Streaming Experience
-
-* Real-time WebSocket communication
-* Low-latency responses
-* Event-driven architecture
-* Continuous evaluation pipeline
-
----
-
-# 🚀 Engineering Highlights
-
-* Agentic AI Workflows
-* Multi-Agent Collaboration
-* LangGraph State Machines
-* Structured LLM Outputs
-* Event-Driven Architecture
-* Stateful Conversation Management
-* Production API Design
-* Async FastAPI
-* Dockerized Deployment
-* Enterprise-Oriented System Design
-
----
-
-# 💼 Business Applications
-
-The platform can be adapted for:
-
-* Software Engineering Interviews
-* Campus Recruitment
-* Internal Skill Assessments
-* Technical Certification
-* Candidate Practice Sessions
-* Enterprise Hiring Automation
-
----
-
-# 📈 Future Roadmap
-
-Planned enhancements include:
-
-* Voice-Based Interviews
-* Video Interview Analysis
-* AI Interview Coach
-* Recruiter Analytics Dashboard
-* Candidate Benchmarking
-* Behavioral Assessment Agents
-* Human-in-the-Loop Review
-* MCP Integration
-* Enterprise Authentication
-* Cloud Deployment
-
----
-
-# 🎯 Learning Outcomes
-
-This project demonstrates practical experience with:
-
-* Agentic AI
-* Multi-Agent Systems
-* LangGraph
-* LLM Orchestration
-* Conversational AI
-* FastAPI
-* WebSockets
-* Enterprise AI Architecture
-* Production AI Engineering
-* Human-AI Interaction
-
----
-
-# 👩‍💻 Author
-
-## Arpita Jaiswal
-
-**AI Engineer | Generative AI | Agentic AI Systems | Enterprise AI Architecture**
-
-Passionate about designing scalable AI systems that combine Large Language Models, Agentic AI, Retrieval-Augmented Generation (RAG), and modern cloud-native engineering practices to solve complex enterprise challenges.
-
-### Connect
-
-* 🌐 Portfolio: https://arpita-portfolio-puce.vercel.app
-* 💻 GitHub: https://github.com/imarpitajaiswal
-* 💼 LinkedIn: https://linkedin.com/in/imarpitajaiswal
-* ✍️ Medium: https://medium.com/@imarpitajaiswal
-* 𝕏 X: https://x.com/imarpitajaiswal
+[GitHub profile](https://github.com/imarpitajaiswal) · [LinkedIn](https://www.linkedin.com/in/imarpitajaiswal/)
