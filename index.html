@@ -81,7 +81,9 @@
         function appendMessage(sender, text, cssClass) {
             const div = document.createElement("div");
             div.className = "msg " + cssClass;
-            div.innerHTML = `<strong>${sender}:</strong><br/>${text}`;
+            const label = document.createElement("strong");
+            label.textContent = `${sender}:`;
+            div.append(label, document.createElement("br"), document.createTextNode(String(text)));
             chatbox.appendChild(div);
             chatbox.scrollTop = chatbox.scrollHeight;
         }
@@ -111,7 +113,7 @@
                     </div>
                     
                     <div class="critique-box">
-                        <strong>Evaluator Feedback:</strong><br/>"${critique}"
+                        <strong>Evaluator Feedback:</strong><br/><span id="evaluationCritique"></span>
                     </div>
                 </div>
             `;
@@ -119,6 +121,7 @@
             const containerDiv = document.createElement("div");
             containerDiv.style.width = "100%";
             containerDiv.innerHTML = dashboardHTML;
+            document.getElementById("evaluationCritique").textContent = String(critique);
             chatbox.appendChild(containerDiv);
             chatbox.scrollTop = chatbox.scrollHeight;
             
