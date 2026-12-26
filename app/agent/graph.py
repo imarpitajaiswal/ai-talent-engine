@@ -17,7 +17,8 @@ def evaluator_node(state: InterviewState):
     chat_history = state.get("chat_history", [])
     
     if not chat_history or chat_history[-1]["role"] == "interviewer":
-        return {}
+        # Older StateGraph releases require a node to write at least one state field.
+        return {"chat_history": chat_history}
 
     candidate_answer = chat_history[-1]["content"]
     prompt = EVALUATOR_PROMPT
