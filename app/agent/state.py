@@ -15,3 +15,5 @@ class InterviewState(TypedDict):
     # Operational triggers
     interview_complete: bool
     feedback_summary: str
+    evaluations: List[Dict[str, float]]
+    critiques: List[str]
