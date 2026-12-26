@@ -29,6 +29,6 @@ Open http://127.0.0.1:8000/ in a browser. A Dockerfile is available for local pa
 
 ## Limitations
 
-This is a practice tool, not a validated hiring assessment. Evaluator scores are model-generated, not calibrated or tested for fairness. Session state is in memory; there is no authentication, durable session storage or rate limiting. The current implementation needs robust scoring/error handling and nonblocking inference before deployment. Use synthetic answers and do not submit confidential candidate information. End-to-end runtime behavior has not been independently verified in this review.
+This is a practice tool, not a validated hiring assessment. Evaluator scores are model-generated, not calibrated or tested for fairness. Session state is in memory; there is no authentication, durable session storage or rate limiting. The current report reflects the last evaluated answer rather than aggregate scoring. The code validates returned scores and runs inference off the WebSocket event loop; automated regression tests and deployment safeguards are still needed. Use synthetic answers and do not submit confidential candidate information. End-to-end runtime behavior has not been independently verified in this review.
 
 [GitHub profile](https://github.com/imarpitajaiswal) · [LinkedIn](https://www.linkedin.com/in/imarpitajaiswal/)
