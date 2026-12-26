@@ -34,7 +34,9 @@ async def websocket_endpoint(websocket: WebSocket):
         "current_topic": "System Design and Asynchronous Architecture",
         "metrics": {"technical_depth": 0.0, "communication": 0.0, "problem_solving": 0.0},
         "interview_complete": False,
-        "feedback_summary": ""
+        "feedback_summary": "",
+        "evaluations": [],
+        "critiques": []
     }
     
     try:
@@ -45,6 +47,9 @@ async def websocket_endpoint(websocket: WebSocket):
         
         while True:
             candidate_answer = await websocket.receive_text()
+            if not candidate_answer.strip() or len(candidate_answer) > 10000:
+                await websocket.send_json({"role": "System", "content": "Please enter an answer of 1–10000 characters."})
+                continue
             state["chat_history"].append({"role": "candidate", "content": candidate_answer})
             
             if state["current_question_index"] > state["total_questions"]:
