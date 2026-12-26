@@ -1,5 +1,5 @@
 import json
-import math
+from app.agent.scoring import validate_scores, aggregate_scores
 from langgraph.graph import StateGraph, START, END
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
@@ -29,16 +29,13 @@ def evaluator_node(state: InterviewState):
         ])
         
         score_data = json.loads(response.content)
-        updated_metrics = {}
-        for key in ("technical_depth", "communication", "problem_solving"):
-            value = score_data[key]
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 10:
-                raise ValueError("Invalid evaluation score")
-            updated_metrics[key] = float(value)
+        scores = validate_scores(score_data)
         critique = score_data["critique"]
         if not isinstance(critique, str) or not critique.strip():
             raise ValueError("Invalid evaluation critique")
-        return {"metrics": updated_metrics, "feedback_summary": critique}
+        evaluations = state.get("evaluations", []) + [scores]
+        critiques = state.get("critiques", []) + [critique]
+        return {"metrics": aggregate_scores(evaluations), "evaluations": evaluations, "critiques": critiques, "feedback_summary": "\n".join(critiques)}
     except Exception:
         raise RuntimeError("Candidate evaluation unavailable") from None
 
